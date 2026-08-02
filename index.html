@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Review — Leila</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --c1:#d7b3cd; --c2:#ffb997; --c3:#89547a;
+  --bg:#faf7f9; --card:#ffffff; --ink:#2c2130; --sub:#7a6b78; --line:#ece2e8;
+  --accent:#89547a;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{font-family:'Montserrat',sans-serif; background:var(--bg); color:var(--ink); line-height:1.65;}
+a{color:inherit;}
+
+#gate{position:fixed; inset:0; z-index:999; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(135deg,var(--c3),var(--c1) 60%, var(--c2)); background-size:200% 200%; animation:gbg 8s ease infinite;}
+@keyframes gbg{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+#gate .box{background:rgba(255,255,255,0.14); backdrop-filter:blur(18px); border:1px solid rgba(255,255,255,.35);
+  border-radius:20px; padding:40px 36px; width:min(360px,88vw); text-align:center; color:#fff;}
+#gate h1{font-size:20px; font-weight:700; margin-bottom:6px;}
+#gate p{font-size:13px; opacity:.85; margin-bottom:20px;}
+#gate input{width:100%; padding:12px 14px; border-radius:10px; border:none; font-family:inherit; font-size:14px; margin-bottom:12px; outline:none;}
+#gate button{width:100%; padding:12px; border:none; border-radius:10px; background:#fff; color:var(--c3); font-weight:700; font-size:14px; cursor:pointer; font-family:inherit;}
+#gate .err{color:#ffe1e1; font-size:12px; height:16px; margin-bottom:6px;}
+#app{display:none;}
+
+.wrap{display:flex; min-height:100vh;}
+.sidebar{width:260px; flex-shrink:0; background:var(--card); border-right:1px solid var(--line);
+  padding:20px 0 24px; position:sticky; top:0; height:100vh; overflow-y:auto;}
+.brand{padding:0 20px 16px; border-bottom:1px solid var(--line); margin-bottom:12px;}
+.brand .logo{font-weight:800; font-size:17px; letter-spacing:.3px; color:var(--c3);}
+.brand .logo span{color:var(--c2);}
+.brand .sub{font-size:11px; color:var(--sub); margin-top:2px;}
+
+.switcher{display:flex; gap:6px; padding:0 16px 14px; border-bottom:1px solid var(--line); margin-bottom:6px;}
+.switcher button{flex:1; font-family:inherit; font-size:11px; font-weight:700; padding:8px 4px; border-radius:9px;
+  border:1px solid var(--line); background:#fff; color:var(--sub); cursor:pointer; transition:all .15s;}
+.switcher button.active{color:#fff; border-color:transparent;}
+.switcher button[data-ctx="general"].active{background:var(--c1);}
+.switcher button[data-ctx="paga"].active{background:var(--c3);}
+.switcher button[data-ctx="free"].active{background:var(--c2); color:#5a3320;}
+
+nav.navgroup{display:none;}
+nav.navgroup.show{display:block;}
+nav a{display:block; padding:10px 22px; font-size:13px; font-weight:600; color:var(--sub); text-decoration:none;
+  border-left:3px solid transparent; cursor:pointer; transition:all .15s;}
+nav a.active, nav a:hover{color:var(--accent); border-left-color:var(--accent); background:#fbf3f8;}
+.group-label{font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:#b6a8b3; padding:14px 22px 4px;}
+
+main{flex:1; padding:36px 44px 100px; max-width:920px;}
+.section{display:none;}
+.section.active{display:block; animation:fade .35s ease;}
+@keyframes fade{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+
+.acct-badge{display:inline-block; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.06em;
+  padding:4px 12px; border-radius:20px; margin-bottom:10px;}
+.acct-badge.paga{background:#f3e3ee; color:var(--c3);}
+.acct-badge.free{background:#ffe9db; color:#a4552b;}
+
+h2.title{font-size:26px; font-weight:800; background:linear-gradient(90deg,var(--accent),var(--c2)); -webkit-background-clip:text; background-clip:text; color:transparent; margin-bottom:4px;}
+.title-sub{font-size:13px; color:var(--sub); margin-bottom:26px;}
+h3{font-size:16px; font-weight:700; color:var(--ink); margin:26px 0 10px;}
+p{font-size:14px; color:#4a3f47; margin-bottom:10px;}
+ul{margin:8px 0 16px 20px;}
+li{font-size:14px; color:#4a3f47; margin-bottom:6px;}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px 24px; margin-bottom:18px;
+  transition:transform .2s, box-shadow .2s;}
+.card:hover{transform:translateY(-2px); box-shadow:0 10px 24px -12px rgba(137,84,122,.25);}
+.card-head{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--accent); margin-bottom:10px;}
+.pullquote{font-size:17px; font-weight:600; color:var(--accent); border-left:4px solid var(--c2); padding:4px 0 4px 18px; margin:16px 0;}
+.tag{display:inline-block; font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; margin-right:6px; margin-bottom:6px;}
+.tag.problem{background:#fde3e3; color:#a3312f;}
+.tag.fix{background:#e0f3e6; color:#256a3d;}
+.tag.pending{background:#fff2d6; color:#8a5a06;}
+
+.stat-row{display:flex; gap:14px; flex-wrap:wrap; margin:14px 0;}
+.stat{background:#fbf3f8; border:1px solid var(--line); border-radius:10px; padding:14px 18px; min-width:130px;}
+.stat .n{font-size:22px; font-weight:800; color:var(--accent);}
+.stat .l{font-size:11px; color:var(--sub);}
+
+.hero{background:linear-gradient(135deg,var(--c3),var(--c1)); border-radius:18px; padding:28px 28px; color:#fff; margin-bottom:22px;}
+.hero.free{background:linear-gradient(135deg,#c76a3a,var(--c2));}
+.hero .n{font-size:34px; font-weight:800;}
+.hero .l{font-size:12px; opacity:.9;}
+.hero-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:18px; margin-top:6px;}
+
+.chart{display:flex; align-items:flex-end; gap:6px; height:140px; margin:18px 0 6px; padding:0 4px;}
+.bar-col{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;}
+.bar{width:100%; max-width:34px; border-radius:6px 6px 0 0; background:linear-gradient(180deg,var(--c2),var(--c3));
+  transition:height 1s cubic-bezier(.2,.8,.2,1);}
+.bar-label{font-size:9.5px; color:var(--sub); margin-top:6px; text-align:center;}
+.bar-val{font-size:9.5px; color:var(--accent); font-weight:700; margin-bottom:3px;}
+
+.geo-row{display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); font-size:13px;}
+.geo-bar-bg{flex:1; height:8px; background:#f1e6ed; border-radius:6px; margin:0 12px; overflow:hidden;}
+.geo-bar-fill{height:100%; background:linear-gradient(90deg,var(--c2),var(--c3)); border-radius:6px; width:0%; transition:width 1.2s ease;}
+
+.heatnote{font-size:12px; color:var(--sub); font-style:italic; margin-top:6px;}
+
+.script-box{border:1px solid var(--line); border-radius:12px; margin:14px 0; overflow:hidden;}
+.script-es, .script-en{padding:16px 18px; font-size:13.5px;}
+.script-es{background:#fff; border-bottom:1px dashed var(--line);}
+.script-en{background:#fbf9fa; color:var(--sub); font-style:italic;}
+.script-label{font-size:10px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--c2); margin-bottom:6px; display:block;}
+.copy-btn{float:right; font-size:11px; font-weight:700; background:var(--c1); color:#fff; border:none; padding:4px 10px; border-radius:6px; cursor:pointer; font-family:inherit;}
+.copy-btn:hover{background:var(--c3);}
+
+table{width:100%; border-collapse:collapse; margin:12px 0; font-size:13px;}
+th{background:#fbf3f8; color:var(--accent); text-align:left; padding:9px 12px; font-size:11px; text-transform:uppercase; letter-spacing:.04em;}
+td{padding:9px 12px; border-top:1px solid var(--line); color:#4a3f47;}
+.clock{display:inline-block; background:var(--c1); color:#fff; font-weight:700; font-size:11.5px; padding:2px 9px; border-radius:20px;}
+
+.funnel{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:18px 0;}
+.fbox{background:#fbf3f8; border:1px solid var(--c1); border-radius:12px; padding:14px 18px; text-align:center; font-size:13px; font-weight:700; color:var(--c3); flex:1; min-width:130px;}
+.fbox .s{display:block; font-size:11px; font-weight:500; color:var(--sub); margin-top:3px;}
+.arrow{font-size:18px; color:var(--c2); font-weight:700;}
+
+.cta-roadmap{margin-top:30px; padding:20px 24px; border-radius:14px; background:linear-gradient(135deg,var(--c3),var(--c1)); color:#fff;}
+.cta-roadmap b{font-size:15px;}
+.cta-roadmap p{color:#f4e9f0; margin-top:4px;}
+
+.listgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin:16px 0;}
+.listcard{border-radius:12px; padding:16px 18px; color:#fff;}
+.listcard h4{font-size:13px; margin-bottom:6px;}
+.listcard p{color:rgba(255,255,255,.9); font-size:12.5px; margin-bottom:0;}
+
+footer{padding:24px 44px; font-size:11px; color:var(--sub); border-top:1px solid var(--line);}
+
+.mobile-nav{display:none;}
+@media(max-width:820px){
+  .wrap{flex-direction:column;}
+  .sidebar{display:none;}
+  main{padding:20px 16px 90px;}
+  .mobile-nav{display:flex; position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line);
+    overflow-x:auto; z-index:50; box-shadow:0 -6px 18px -10px rgba(0,0,0,.15);}
+  .mobile-nav a{flex-shrink:0; padding:10px 16px; font-size:11px; font-weight:700; color:var(--sub); text-decoration:none; white-space:nowrap; border-top:3px solid transparent;}
+  .mobile-nav a.active{color:var(--c3); border-top-color:var(--c2);}
+}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <h1>Review · Leila</h1>
+    <p>TuCuentaOnly — ingresá la contraseña para ver tu review</p>
+    <input type="password" id="pw" placeholder="Contraseña">
+    <div class="err" id="err"></div>
+    <button onclick="checkPw()">Entrar</button>
+  </div>
+</div>
+
+<div id="app">
+<div class="wrap">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="logo">TuCuenta<span>Only</span></div>
+      <div class="sub">Review · Leila / Luli</div>
+    </div>
+
+    <div class="switcher">
+      <button data-ctx="general" class="active" onclick="switchCtx('general')">General</button>
+      <button data-ctx="paga" onclick="switchCtx('paga')">Paga</button>
+      <button data-ctx="free" onclick="switchCtx('free')">Free</button>
+    </div>
+
+    <nav class="navgroup show" data-ctx="general">
+      <div class="group-label">General</div>
+      <a data-s="s-diag" class="active" onclick="go('s-diag')">Diagnóstico general</a>
+      <a data-s="s-metrics" onclick="go('s-metrics')">Métricas y proyecciones</a>
+      <a data-s="s-geo" onclick="go('s-geo')">De dónde son tus fans</a>
+      <a data-s="s-funnel" onclick="go('s-funnel')">Tu embudo</a>
+    </nav>
+
+    <nav class="navgroup" data-ctx="paga">
+      <div class="group-label">Cuenta paga</div>
+      <a data-s="p-diag" onclick="go('p-diag')">Diagnóstico</a>
+      <a data-s="p-bio" onclick="go('p-bio')">Bio y bienvenida</a>
+      <a data-s="p-listas" onclick="go('p-listas')">Listas</a>
+      <a data-s="p-drip" onclick="go('p-drip')">Drip Method</a>
+      <a data-s="p-chat" onclick="go('p-chat')">Protocolo de chat</a>
+      <a data-s="p-prueba" onclick="go('p-prueba')">Prueba social</a>
+      <a data-s="p-calendar" onclick="go('p-calendar')">Calendario de contenido</a>
+      <a data-s="p-masivos" onclick="go('p-masivos')">Mensajes masivos</a>
+      <a data-s="p-reddit" onclick="go('p-reddit')">Tu Reddit</a>
+    </nav>
+
+    <nav class="navgroup" data-ctx="free">
+      <div class="group-label">Cuenta free</div>
+      <a data-s="f-diag" onclick="go('f-diag')">Diagnóstico</a>
+      <a data-s="f-metrics" onclick="go('f-metrics')">Métricas</a>
+      <a data-s="f-bio" onclick="go('f-bio')">Bio y bienvenida</a>
+      <a data-s="f-listas" onclick="go('f-listas')">Listas</a>
+      <a data-s="f-post" onclick="go('f-post')">Publicaciones</a>
+    </nav>
+  </div>
+
+  <main>
+
+    <!-- DIAGNÓSTICO GENERAL -->
+    <section id="s-diag" class="section active">
+      <h2 class="title">Diagnóstico general</h2>
+      <div class="title-sub">Cómo está parada tu operación hoy, entre las dos cuentas y Reddit.</div>
+
+      <div class="hero">
+        <div style="font-size:13px; opacity:.85; margin-bottom:10px;">Hoy tenés dos cuentas de OF y una cuenta de Reddit con historial real — la plata que estás dejando sobre la mesa no es por falta de tráfico, es porque el sistema que lo sostiene todavía no está armado.</div>
+        <div class="hero-grid">
+          <div><div class="n"><span class="counter" data-target="9">0</span>%</div><div class="l">Renovación mensual (paga)</div></div>
+          <div><div class="n">$<span class="counter" data-target="7554">0</span></div><div class="l">Facturado histórico (paga)</div></div>
+          <div><div class="n"><span class="counter" data-target="71">0</span>%</div><div class="l">Tráfico hispanohablante</div></div>
+          <div><div class="n"><span class="counter" data-target="16">0</span>%</div><div class="l">Top de creadoras (paga)</div></div>
+        </div>
+      </div>
+
+      <h3>Los tres focos de esta review</h3>
+      <ul>
+        <li><b>Retención en la paga</b> — hoy entra gente y se va casi tan rápido como entra.</li>
+        <li><b>Activación de la free</b> — recién está arrancando de verdad, hay que darle estructura antes de que crezca desordenada.</li>
+        <li><b>Embudo con Reddit</b> — vas a sumar una fuente de tráfico nueva y fría, necesitás un camino claro para que llegue a la paga.</li>
+      </ul>
+
+      <div class="listgrid" style="margin-top:20px;">
+        <div class="listcard" style="background:var(--c3);" onclick="switchCtx('paga')" role="button">
+          <h4>Ir a Cuenta Paga &#8594;</h4>
+          <p>Diagnóstico, bio, listas, calendario, masivos y Reddit</p>
+        </div>
+        <div class="listcard" style="background:#c76a3a;" onclick="switchCtx('free')" role="button">
+          <h4>Ir a Cuenta Free &#8594;</h4>
+          <p>Diagnóstico, métricas, bio, listas y publicaciones</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÉTRICAS Y PROYECCIONES -->
+    <section id="s-metrics" class="section">
+      <h2 class="title">Métricas y proyecciones</h2>
+      <div class="title-sub">Tu histórico real en la paga, y hacia dónde puede ir con los cambios de esta review.</div>
+
+      <h3>Tu facturación mes a mes (cuenta paga)</h3>
+      <div class="chart" id="revchart"></div>
+      <p class="heatnote">Pico en enero 2026 ($2.186) — todavía sin sistema de masivos ni segmentación. Es la referencia de lo que tu cuenta puede hacer cuando estás activa vendiendo.</p>
+
+      <h3>Proyección 30 / 60 / 90 días (cuenta paga)</h3>
+      <p class="pullquote">Esto es un rango estimado en base a los cambios que definimos en esta review, no una promesa de facturación.</p>
+      <table>
+        <tr><th>Plazo</th><th>Qué se activa</th><th>Rango estimado / mes</th></tr>
+        <tr><td><b>Hoy</b></td><td>Sin sistema de masivos, sin segmentación, sin Reddit activo</td><td>$550 – $650</td></tr>
+        <tr><td><b>30 días</b></td><td>Masivos 50/día + listas segmentadas + bio/welcome nuevos funcionando</td><td>$800 – $1.100</td></tr>
+        <tr><td><b>60 días</b></td><td>Reddit convirtiendo vía la free (30-60 días de posteo activo)</td><td>$1.200 – $1.600</td></tr>
+        <tr><td><b>90 días</b></td><td>Todo el sistema consolidado + primeros fans recurrentes de Reddit</td><td>$1.500 – $2.000</td></tr>
+      </table>
+      <p class="heatnote">Tu pico histórico de enero ($2.186) fue con vos vendiendo a pulmón, sin ningún sistema — es el techo de referencia, no un límite. La proyección de la cuenta free está en su propia sección — recién tiene un mes de datos reales, es muy pronto para proyectar.</p>
+    </section>
+
+    <!-- DE DÓNDE SON TUS FANS -->
+    <section id="s-geo" class="section">
+      <h2 class="title">De dónde son tus fans</h2>
+      <div class="title-sub">Países de origen del tráfico de los últimos 30 días, en las dos cuentas.</div>
+
+      <h3>Cuenta paga (13.129 visitantes)</h3>
+      <div id="geo-paga"></div>
+
+      <h3 style="margin-top:30px;">Cuenta free (15.017 visitantes)</h3>
+      <div id="geo-free"></div>
+      <p class="heatnote">Solo tenemos el top 3 de países de la free en las capturas que mandaste — si querés el desglose completo como el de la paga, mandame la vista completa de Reach → Visitantes de perfil.</p>
+    </section>
+
+    <!-- FUNNEL -->
+    <section id="s-funnel" class="section">
+      <h2 class="title">Tu embudo</h2>
+      <div class="title-sub">Cómo tiene que moverse cada tipo de tráfico.</div>
+
+      <div class="card">
+        <div class="card-head">Dos carriles, no uno solo</div>
+        <p>Tu Instagram es tráfico cálido — la gente que te sigue ahí ya te conoce. Reddit es tráfico frío — extraños que nunca te vieron. No se manejan igual: pedirle plata a un desconocido en el primer segundo convierte peor que dejarlo probar gratis primero.</p>
+      </div>
+
+      <div class="funnel">
+        <div class="fbox">Instagram<span class="s">Tráfico cálido</span></div>
+        <div class="arrow">&#8594;</div>
+        <div class="fbox" style="background:var(--c3); color:#fff;">Cuenta paga<span class="s" style="color:#f4e9f0;">Meta $1.000/mes</span></div>
+      </div>
+      <div class="funnel">
+        <div class="fbox">Reddit<span class="s">Tráfico frío</span></div>
+        <div class="arrow">&#8594;</div>
+        <div class="fbox">Cuenta free<span class="s">Genera confianza</span></div>
+        <div class="arrow">&#8594;</div>
+        <div class="fbox" style="background:var(--c3); color:#fff;">Cuenta paga<span class="s" style="color:#f4e9f0;">Conversión final</span></div>
+      </div>
+
+      <h3>Por qué así</h3>
+      <ul>
+        <li>Instagram sigue mandando directo a la paga — ya funciona, no lo tocamos.</li>
+        <li>Reddit manda a la free primero: el fan prueba contenido real gratis, genera confianza, y desde ahí lo empujás a la VIP.</li>
+        <li>Tu cuenta de Reddit (u/codeandcurves) ya tiene karma y antigüedad reales — no necesita semanas de warm-up adicional, podés empezar a postear apenas la bio esté actualizada.</li>
+      </ul>
+    </section>
+
+    <!-- CUENTA PAGA - DIAGNÓSTICO -->
+    <section id="p-diag" class="section">
+      <span class="acct-badge paga">Cuenta paga</span>
+      <h2 class="title">Diagnóstico</h2>
+      <div class="title-sub">@leila_celeste</div>
+
+      <p class="pullquote">De cada 10 fans nuevos, casi 9 no renuevan al mes siguiente.</p>
+
+      <div class="card">
+        <span class="tag problem">Fuga principal</span>
+        <p>La mayoría entra por tus descuentos del 30-70% off, no porque tu perfil los convenció por sí solo. El problema no es que te falte gente entrando — es que la que entra no se queda.</p>
+      </div>
+
+      <div class="card">
+        <span class="tag problem">Sobre la caída de enero-febrero</span>
+        <p>No fue Instagram. Facturaste $2.186 en enero y caíste a $984 en febrero — coincide con el momento en que bajaste tu propia venta activa al dejar la agencia con la que trabajabas. La plata siempre salió de vos sexteando personalmente, no del contenido solo.</p>
+      </div>
+
+      <div class="card">
+        <span class="tag problem">Cero segmentación</span>
+        <p>Tenés fans que gastaron $120, $150, hasta $240 con vos — y los tratás igual que a uno que gastó $3. Eso te está costando plata real todos los meses.</p>
+      </div>
+
+      <div class="card">
+        <span class="tag fix">Lo bueno</span>
+        <p>Estás en el top 16% de todas las creadoras de la plataforma. Con shadow limit en Instagram y sin Reddit activo, seguís generando conversión — el potencial real, cuando esas dos fuentes se activen del todo, es mayor de lo que ves hoy.</p>
+      </div>
+    </section>
+
+    <!-- CUENTA PAGA - BIO -->
+    <section id="p-bio" class="section">
+      <span class="acct-badge paga">Cuenta paga</span>
+      <h2 class="title">Bio y bienvenida</h2>
+      <div class="title-sub">Español primero (71% de tu tráfico es hispanohablante), sin twerk ni feet — contenido que no ofrecés.</div>
+
+      <div class="script-box">
+        <div class="script-es">
+          <span class="script-label">Bio · Español <button class="copy-btn" onclick="copyThis(this)">Copiar</button></span>
+          Me encontraste. Suerte la tuya &#128520;<br>
+          Latina curvy, embarazada y con ganas de compartirlo todo con vos &#129330;<br>
+          No hago nada aburrido.<br>
+          &#128149; Contenido explícito o personalizado por DM<br>
+          &#128149; Me encanta sextear<br>
+          &#128166; Squirt con mi consolador, lencería y mucho más<br>
+          &#129330; Contenido de embarazo real y exclusivo, solo acá<br>
+          &#128166; Califico tu verga (pedímelo con amor y respeto)<br>
+          DM me. A ver cuánto aguantás &#128527;
+        </div>
+        <div class="script-en">
+          <span class="script-label">Bio · English</span>
+          You found me. Lucky you &#128520;<br>
+          Curvy Latina, pregnant and loving sharing it all with you &#129330;<br>
+          I don't do boring.<br>
+          &#128149; Explicit or personalized content by DM<br>
+          &#128149; I love sexting<br>
+          &#128166; Squirt with my toy, lingerie and more<br>
+          &#129330; Real, exclusive pregnancy content — only here<br>
+          &#128166; Rate your dick (ask with love & respect)<br>
+          DM me. Let's see how long you last &#128527;
+        </div>
+      </div>
+
+      <div class="script-box">
+        <div class="script-es">
+          <span class="script-label">Bienvenida · Español <button class="copy-btn" onclick="copyThis(this)">Copiar</button></span>
+          Hola bebé, qué bueno tenerte acá &#129395; No hago nada aburrido, y te dejé un bundle calentito para que empecemos bien &#128071;<br>
+          1&#65039;&#8419; Mi lado curvy (squirt, lencería, GFE)<br>
+          2&#65039;&#8419; Mi contenido de embarazada &#129330; (exclusivo y limitado)<br>
+          Contame cuál te gusta más, y desbloqueá el bundle de arriba para que veas de qué se trata &#128149;
+        </div>
+        <div class="script-en">
+          <span class="script-label">Bienvenida · English</span>
+          Hey babe, so happy you're here &#129395; I don't do boring, and I left you a hot bundle to get us started &#128071;<br>
+          1&#65039;&#8419; My curvy side (squirt, lingerie, GFE)<br>
+          2&#65039;&#8419; My pregnancy content &#129330; (exclusive & limited)<br>
+          Tell me which one you're into, and unlock the bundle above to see what's coming &#128149;
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="tag pending">Pendiente de tu parte</span>
+        <p>Actualizar el link de redes sociales en tu perfil de Reddit (u/codeandcurves) para que apunte a onlyfans.com/leila_celeste — hoy sigue apuntando a un usuario viejo.</p>
+      </div>
+    </section>
+
+    <!-- CUENTA PAGA - LISTAS -->
+    <section id="p-listas" class="section">
+      <span class="acct-badge paga">Cuenta paga</span>
+      <h2 class="title">Listas y segmentación</h2>
+      <div class="title-sub">Hoy tenés 10 listas armadas y ninguna separa por cuánto gasta cada fan.</div>
+
+      <div class="listgrid">
+        <div class="listcard" style="background:#a3312f;"><h4>Top VIP</h4><p>Gastó $50+ en total, o compró en las últimas 2 semanas — contenido exclusivo antes que el resto, trato personalizado</p></div>
+        <div class="listcard" style="background:#8a5a06;"><h4>Recurrente</h4><p>2+ compras, sin llegar al monto de Top VIP — foco en subirlo de categoría</p></div>
+        <div class="listcard" style="background:#256a3d;"><h4>Nuevo</h4><p>Recién suscripto, sin compras todavía — foco en la primera venta</p></div>
+        <div class="listcard" style="background:#3a3fa3;"><h4>Reactivación</h4><p>Sin actividad hace 30+ días — mensaje distinto al del resto de la lista</p></div>
+      </div>
+
+      <p>Con esto, fans reales como José ($133), deftheinzer ($240) o MonitoBlanco ($152) dejan de recibir el mismo trato que alguien que nunca compró nada.</p>
+    </section>
+
+    <!-- CUENTA PAGA - DRIP METHOD -->
+    <section id="p-drip" class="section">
+      <span class="acct-badge paga">Cuenta paga</span>
+      <h2 class="title">Drip Method</h2>
+      <div class="title-sub">La escalera de precios para el sexting 1:1 — cómo subís a un fan de mensaje gratis a gasto grande sin asustarlo.</div>
+
+      <p class="pullquote">Nunca le pedís $40 a alguien que todavía no te compró nada. Subís de a un escalón.</p>
+
+      <table>
+        <tr><th>Escalón</th><th>Precio</th><th>Qué mandás</th></tr>
+        <tr><td>1</td><td><span class="clock">$0</span></td><td>Tease gratis — un mensaje o foto suave para generar el enganche inicial</td></tr>
+        <tr><td>2</td><td><span class="clock">$9</span></td><td>Primer desbloqueo — foto o video corto, precio de entrada</td></tr>
+        <tr><td>3</td><td><span class="clock">$15</span></td><td>Sube la intensidad — video más largo o set de fotos</td></tr>
+        <tr><td>4</td><td><span class="clock">$25</span></td><td>Contenido fuerte — video completo, o algo del nicho embarazo</td></tr>
+        <tr><td>5</td><td><span class="clock">$40</span></td><td>Personalizado o custom liviano</td></tr>
+        <tr><td>6</td><td><span class="clock">$60</span></td><td>Lo más fuerte que tenés — solo para quien ya viene comprando en la conversación</td></tr>
+      </table>
+      <p class="heatnote">La regla es una sola: nunca saltás de escalón sin que el fan haya comprado el anterior en esa misma conversación. Si arranca frío, empezás en $9, no en $25.</p>
+
+      <h3>Campaña de Top Fans</h3>
+      <div class="listgrid">
+        <div class="listcard" style="background:#a3312f;"><h4>Platinum — $60</h4><p>Tus fans de la lista Top VIP, ya vienen gastando fuerte</p></div>
+        <div class="listcard" style="background:#8a5a06;"><h4>Gold — $30</h4><p>Fans de la lista Recurrente, subiéndolos de categoría</p></div>
+        <div class="listcard" style="background:#256a3d;"><h4>Silver — $15</h4><p>Fans Nuevos, probando su primera compra más allá del bundle de bienvenida</p></div>
+      </div>
+    </section>
+
+    <!-- CUENTA PAGA - PROTOCOLO DE CHAT -->
+    <section id="p-chat" class="section">
+      <span class="acct-badge paga">Cuenta paga</span>
+      <h2 class="title">Protocolo de chat — Método IRAE</h2>
+      <div class="title-sub">Cómo llevás una conversación de cero a venta, sin apurar y sin sonar a vendedora.</div>
+
+      <div class="listgrid">
+        <div class="listcard" style="background:#89547a;"><h4>Rapport</h4><p>No vendas en los primeros 10 mensajes. Que se sienta real, no un chatbot de ventas.</p></div>
+        <div class="listcard" style="background:#a3688f;"><h4>Interés</h4><p>Guiá la conversación de forma natural hacia tu contenido, sin forzarlo.</p></div>
+        <div class="listcard" style="background:#c07a9c;"><h4>Atracción</h4><p>Generá tensión, misterio, anticipación — dejalo con ganas de más.</p></div>
+        <div class="listcard" style="background:#d78ba8;"><h4>Enslavement</h4><p>Recién después de la primera venta: afirmaciones que refuerzan el vínculo, construir un universo compartido con el fan.</p></div>
+      </div>
+
+      <h3>Reglas de chatting</h3>
+      <ul>
+        <li>Fijate siempre en qué zona horaria está el fan antes de mandar algo — un "buenos días" a las 3am de su horario no suma.</li>
+        <li>Fan grosero: bajale la atención, no lo confrontes ni discutas.</li>
+        <li>Time waster: marcalo después de 2 intentos fallidos de compra.</li>
+        <li>Variá tu apertura según el contexto — no es lo mismo un fan que te escribe primero que uno al que le escribís vos.</li>
+      </ul>
+    </section>
+
+    <!-- CUENTA PAGA - PRUEBA SOCIAL -->
+    <section id="p-prueba" class="section">
+      <span class="acct-badge paga">Cuenta paga</span>
+      <h2 class="title">Prueba social</h2>
+      <div class="title-sub">Usar a tus propios fans satisfechos para atraer y convencer a los nuevos.</div>
+
+      <div class="card">
+        <div class="card-head">Pedí reviews a tus Top Fans</div>
+        <p>A los de tu lista Top VIP, después de una buena venta, pedíles unas palabras sobre su experiencia. Un "la mejor conversación que tuve acá adentro" de un fan real vale más que cualquier promo tuya.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">Mostralo, sin exponer a nadie</div>
+        <p>Capturas de elogios (tapando usuario) en tus historias o en algún masivo de Contexto — genera FOMO en el resto de tu base sin comprometer la privacidad del fan.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">Tu insignia de Reddit</div>
+        <p>Confirmame si el check al lado de tu nombre en OF es de verificación de identidad — si lo es, es otro elemento de confianza que podés mencionar sutilmente en tu bio de Reddit al presentarte.</p>
+      </div>
+    </section>
+
+    <section id="p-calendar" class="section">
+      <span class="acct-badge paga">Cuenta paga</span>
+      <h2 class="title">Calendario de contenido (feed)</h2>
+      <div class="title-sub">Mínimo 2 posts por día en el feed — hoy vas a 0,73/día. Esto es lo que va cada uno.</div>
+
+      <table>
+        <tr><th>Día</th><th>Post mañana (feed, libre para tus subs)</th><th>Post noche (feed, con gancho a DM)</th></tr>
+        <tr><td>Lunes</td><td>Foto GFE / buenos días</td><td>Foto teaser lencería + "el video completo te lo dejo por privado"</td></tr>
+        <tr><td>Martes</td><td>Foto lencería</td><td>Foto teaser embarazo + gancho a DM</td></tr>
+        <tr><td>Miércoles</td><td>Foto GFE / conexión</td><td>Foto teaser ducha/SC + gancho a DM</td></tr>
+        <tr><td>Jueves</td><td>Foto lencería</td><td>Foto teaser bundle + gancho a DM</td></tr>
+        <tr><td>Viernes</td><td>Foto GFE / buenos días</td><td>Foto teaser video largo + gancho a DM</td></tr>
+        <tr><td>Sábado</td><td>Foto lencería</td><td>Foto teaser set + gancho a DM</td></tr>
+        <tr><td>Domingo</td><td>Foto GFE / conexión</td><td>Foto teaser embarazo destacado + gancho a DM</td></tr>
+      </table>
+      <p class="heatnote">En una cuenta con suscripción no se puede bloquear un post del feed con precio aparte — todo lo que subís ahí ya lo ven tus suscriptores incluido en la sub. El feed sirve para generar deseo (fotos libres, teasers) y la venta real de PPV pasa siempre por mensaje directo o masivo, nunca por el feed.</p>
+    </section>
+
+    <!-- CUENTA PAGA - MASIVOS -->
+    <section id="p-masivos" class="section">
+      <span class="acct-badge paga">Cuenta paga</span>
+      <h2 class="title">Sistema de mensajes masivos</h2>
+      <div class="title-sub">De 17-32 masivos al mes a un sistema diario real de 50 masivos por día.</div>
+
+      <div class="card">
+        <div class="card-head">Tu heatmap real (últimos 30 días)</div>
+        <p>Tus bloques más fuertes son las noches de lunes, martes y miércoles entre las 18 y las 21hs, y domingo a la mañana entre las 9 y las 12hs. Los mediodías entre semana y las madrugadas son tu momento más flojo.</p>
+        <p class="heatnote">Lectura visual de tu mapa de calor, no un dato numérico exportado — si querés precisión exacta, está en "Horas más activas" de esa misma pantalla.</p>
+      </div>
+
+      <table style="margin-top:18px;">
+        <tr><th>Bloque</th><th>Hora confirmada</th><th>Cantidad</th><th>Objetivo</th></tr>
+        <tr><td><b>Buenos días</b></td><td><span class="clock">9:30 AM</span></td><td>10</td><td>Contacto liviano, sin venta directa — aprovechando tu pico de domingo mañana</td></tr>
+        <tr><td><b>Contexto</b></td><td><span class="clock">12:30 PM</span></td><td>10</td><td>Algo de tu día, generar curiosidad</td></tr>
+        <tr><td><b>Ola de PPV</b></td><td><span class="clock">7:30 PM</span></td><td>20</td><td>Venta fuerte, en tu franja más activa de lun-mié</td></tr>
+        <tr><td><b>Buenas noches</b></td><td><span class="clock">9:30 PM</span></td><td>10</td><td>Cierre cálido, todavía dentro de tu pico de actividad</td></tr>
+      </table>
+      <p class="heatnote">Horarios ajustados a tu franja real de mayor actividad — la Ola de PPV es el bloque que más se movió: pasó de un horario genérico a calzar justo en tu pico real de lunes a miércoles.</p>
+
+      <h3>Cómo se manda cada bloque</h3>
+      <ul>
+        <li><b>Buenos días:</b> 10 variaciones del mismo gancho liviano, a toda tu base — no vendés nada acá, solo generás presencia.</li>
+        <li><b>Contexto:</b> 10 mensajes con algo de tu día (una foto, una frase), sin precio — genera curiosidad para la ola siguiente.</li>
+        <li><b>Ola de PPV:</b> 20 mensajes repartidos entre tus 4 listas (Top VIP, Recurrente, Nuevo, Reactivación) — cada lista recibe un ángulo y un precio distinto, nunca el mismo mensaje para todos.</li>
+        <li><b>Buenas noches:</b> 10 mensajes de cierre, tono cálido, sin presión de venta.</li>
+      </ul>
+      <p>Los guiones concretos de cada bloque y cada lista están en tu roadmap, con ejemplos día por día.</p>
+    </section>
+
+    <!-- CUENTA PAGA - REDDIT -->
+    <section id="p-reddit" class="section">
+      <span class="acct-badge paga">Cuenta paga</span>
+      <h2 class="title">Tu Reddit</h2>
+      <div class="title-sub">u/codeandcurves</div>
+
+      <div class="card">
+        <span class="tag fix">Buena noticia</span>
+        <p>Tu cuenta tiene 9.396 karma y 1 año de antigüedad reales, y confirmaste que el dispositivo no está compartido con ninguna otra cuenta tuya. Eso es justo lo que la mayoría de los subs de nicho pide como filtro — no necesitás arrancar de cero ni esperar semanas de warm-up.</p>
+      </div>
+
+      <div class="card">
+        <span class="tag pending">Antes de postear</span>
+        <ul>
+          <li>Actualizar la bio con el texto nuevo (ya armado, arriba en esta sección)</li>
+          <li>Confirmar que el link de redes apunte a tu OF paga, no al usuario viejo</li>
+        </ul>
+      </div>
+
+      <p>El calendario de qué subreddit postear cada día, con los horarios y las reglas de cada uno, está en el excel de subreddits que te entregamos aparte, y el cronograma semana a semana está en tu roadmap.</p>
+    </section>
+
+    <!-- CUENTA FREE - DIAGNÓSTICO -->
+    <section id="f-diag" class="section">
+      <span class="acct-badge free">Cuenta free</span>
+      <h2 class="title">Diagnóstico</h2>
+      <div class="title-sub">@leilacelestee</div>
+
+      <div class="card">
+        <span class="tag fix">Primero, un dato importante</span>
+        <p>Julio 2026 es tu primer mes con facturación real ($68 neto). Todos los meses anteriores estuvieron en cero. Esta no es una cuenta vieja que "no funciona" — es un lanzamiento recién arrancando.</p>
+      </div>
+
+      <div class="card">
+        <span class="tag problem">Tráfico en alza, causa sin repetir</span>
+        <p>Este mes tuviste 15.017 visitantes (+423%) y 848 seguidores nuevos (+528%), pero fue al azar, no algo que hiciste a propósito. No proyectes ese ritmo hacia adelante hasta tener 2-3 meses más de datos.</p>
+      </div>
+
+      <div class="card">
+        <span class="tag problem">Contenido duplicado con la paga</span>
+        <p>Detectamos el mismo shooting (misma lencería, mismo día) subido a la free y a la paga el 27-28 de julio. Eso le saca al fan la razón para pasarse a la VIP — contenido relacionado sí, idéntico nunca.</p>
+      </div>
+    </section>
+
+    <!-- CUENTA FREE - MÉTRICAS -->
+    <section id="f-metrics" class="section">
+      <span class="acct-badge free">Cuenta free</span>
+      <h2 class="title">Métricas</h2>
+      <div class="title-sub">Tu primer mes real de datos — todavía es pronto para proyectar, pero así arrancás.</div>
+
+      <div class="hero free">
+        <div style="font-size:13px; opacity:.9; margin-bottom:10px;">Julio 2026, tus primeros 30 días con actividad real.</div>
+        <div class="hero-grid">
+          <div><div class="n">$<span class="counter" data-target="68">0</span></div><div class="l">Ganancia neta (julio)</div></div>
+          <div><div class="n"><span class="counter" data-target="15017">0</span></div><div class="l">Visitantes de perfil</div></div>
+          <div><div class="n"><span class="counter" data-target="848">0</span></div><div class="l">Seguidores nuevos</div></div>
+          <div><div class="n"><span class="counter" data-target="892">0</span></div><div class="l">Fans activos totales</div></div>
+        </div>
+      </div>
+
+      <table>
+        <tr><th>Métrica</th><th>Julio 2026</th></tr>
+        <tr><td>Publicaciones en el mes</td><td>6 (0,19/día — muy por debajo del protocolo nuevo)</td></tr>
+        <tr><td>Mensajes masivos enviados</td><td>6, $12 total</td></tr>
+        <tr><td>Ganancia por publicaciones (feed)</td><td>$20</td></tr>
+        <tr><td>Ganancia por mensajes</td><td>$44</td></tr>
+        <tr><td>Racha de posteo más larga</td><td>3 días seguidos</td></tr>
+      </table>
+
+      <h3>Tus fans que más gastaron (julio)</h3>
+      <table>
+        <tr><th>Fan</th><th>Total gastado</th></tr>
+        <tr><td>Analía Pereyra Malo</td><td>$20</td></tr>
+        <tr><td>Luis Miguel</td><td>$16</td></tr>
+        <tr><td>Jorge Sanchez</td><td>$4</td></tr>
+        <tr><td>MS</td><td>$4</td></tr>
+        <tr><td>Mario</td><td>$4</td></tr>
+      </table>
+      <p class="heatnote">No hay bases previas para comparar — todos los meses de ago 2025 a jun 2026 están en $0. La proyección real de esta cuenta la vamos a poder armar recién con 2-3 meses más de datos.</p>
+    </section>
+
+    <!-- CUENTA FREE - BIO -->
+    <section id="f-bio" class="section">
+      <span class="acct-badge free">Cuenta free</span>
+      <h2 class="title">Bio y bienvenida</h2>
+      <div class="title-sub">Con tu voz real, sin estructura de venta armada.</div>
+
+      <div class="script-box">
+        <div class="script-es">
+          <span class="script-label">Bio · Español <button class="copy-btn" onclick="copyThis(this)">Copiar</button></span>
+          Acá no hay filtros ni poses. Solo yo, curvy, real, y sin vergüenza de nada &#128520;<br>
+          Gratis por ahora — pero lo que de verdad te va a volver loco está en mi VIP &#128293;<br>
+          &#129330; Ahí te espero con mi embarazo, sin censura, sin límites<br>
+          &#128071; Suscribite gratis, y cuando estés listo para todo: mi VIP @Leila_Celeste<br>
+          Vení a ver hasta dónde aguantás &#128527;
+        </div>
+        <div class="script-en">
+          <span class="script-label">Bio · English</span>
+          No filters, no poses here. Just me, curvy, real, and not ashamed of anything &#128520;<br>
+          Free for now — but what's really gonna drive you crazy is in my VIP &#128293;<br>
+          &#129330; That's where I'm waiting with my pregnancy, uncensored, no limits<br>
+          &#128071; Subscribe free, and when you're ready for it all: my VIP @Leila_Celeste<br>
+          Come see how long you last &#128527;
+        </div>
+      </div>
+
+      <div class="script-box">
+        <div class="script-es">
+          <span class="script-label">Bienvenida · Español (con PPV de $9, bundle) <button class="copy-btn" onclick="copyThis(this)">Copiar</button></span>
+          Hola bebé &#129395; mirá lo que te dejé... &#128071; acá soy yo de verdad, sin filtros. Y con la panza creciendo, más todavía &#129330; si querés todo sin límite, ya sabés dónde encontrarme: onlyfans.com/leila_celeste
+        </div>
+        <div class="script-en">
+          <span class="script-label">Bienvenida · English</span>
+          Hey babe &#129395; look what I left you... &#128071; this is really me, no filters. And with the bump growing, even more so &#129330; if you want it all, you know where to find me: onlyfans.com/leila_celeste
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="tag fix">Sobre el bundle de bienvenida</span>
+        <p>Va adjunto a $9 — precio bajo a propósito, para que sea una puerta de entrada fácil, no una venta fuerte. Ese primer desbloqueo genera el hábito de comprarte, la venta fuerte pasa después en los masivos y en la paga.</p>
+      </div>
+    </section>
+
+    <!-- CUENTA FREE - LISTAS -->
+    <section id="f-listas" class="section">
+      <span class="acct-badge free">Cuenta free</span>
+      <h2 class="title">Listas y segmentación</h2>
+      <div class="title-sub">La free no necesita el mismo sistema de 4 listas que la paga, pero sí una segmentación simple para saber a quién empujar hacia la VIP.</div>
+
+      <div class="listgrid">
+        <div class="listcard" style="background:#a4552b;"><h4>Compradores</h4><p>Ya desbloqueó al menos un PPV acá — es a quien más fuerte le insistís con la VIP, ya demostró que paga</p></div>
+        <div class="listcard" style="background:#c76a3a;"><h4>Interesados sin comprar</h4><p>Abre tus mensajes, pero nunca compró — seguí probando ganchos distintos antes de asumir que no le interesa</p></div>
+        <div class="listcard" style="background:#e0a15e;"><h4>Nuevos</h4><p>Recién suscriptos — foco en que reciban bien el bundle de bienvenida y conozcan tu VIP</p></div>
+      </div>
+      <p class="heatnote">Con 892 fans activos y todavía sin ninguna lista armada acá, esta segmentación es el primer paso — no hace falta algo tan elaborado como en la paga porque el objetivo principal de esta cuenta es empujar hacia la VIP, no maximizar venta propia.</p>
+    </section>
+
+    <!-- CUENTA FREE - PUBLICACIONES -->
+    <section id="f-post" class="section">
+      <span class="acct-badge free">Cuenta free</span>
+      <h2 class="title">Protocolo de publicaciones</h2>
+      <div class="title-sub">Solo posteaste 8 de 31 días este mes. Esto es lo que cambia.</div>
+
+      <div class="card">
+        <div class="card-head">Frecuencia</div>
+        <p>Mínimo 1 publicación por día, todos los días. Si un día no podés, que sea la excepción, no la norma.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">Horario real, según tus fans</div>
+        <p>Tu heatmap muestra mayor actividad de domingo a miércoles entre <span class="clock">12 AM</span> y <span class="clock">3 AM</span>, y de nuevo martes a jueves en horario de tarde-noche. Publicá dentro de esas ventanas.</p>
+        <p class="heatnote">Lectura visual del mapa de calor que mandaste, no un dato numérico exportado — si querés precisión exacta, el dato en horas/porcentaje está en la vista de "Horas más activas" de esa misma pantalla.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">Tipo de contenido, rotando</div>
+        <ul>
+          <li>Fotos/videos de conexión y personalidad — lo que ya usás ("acá soy yo de verdad")</li>
+          <li>Contenido semi-explícito como gancho, sin ser lo más fuerte que tenés</li>
+          <li>1-2 veces por semana, un post bloqueado ($5-15) como el que ya te funcionó</li>
+        </ul>
+        <p><b>Nunca el mismo contenido que subís a la paga el mismo día.</b></p>
+      </div>
+
+      <div class="cta-roadmap">
+        <b>El calendario día por día está en tu roadmap</b>
+        <p>Con ejemplos concretos de qué publicar cada día, los 50 masivos por bloque, y el cronograma de Reddit semana a semana.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="mobile-nav" id="mnav"></div>
+</div>
+
+<footer>
+TuCuentaOnly · Coach de OnlyFans<br>
+Este documento es confidencial, uso exclusivo de Leila.
+</footer>
+
+<script>
+function checkPw(){
+  const v = document.getElementById('pw').value;
+  if(v === 'Leila2026'){
+    localStorage.setItem('leila_review_auth_v2','1');
+    document.getElementById('gate').style.display='none';
+    document.getElementById('app').style.display='block';
+    initVisuals();
+  } else {
+    document.getElementById('err').textContent = 'Contraseña incorrecta';
+  }
+}
+document.getElementById('pw').addEventListener('keydown', e=>{ if(e.key==='Enter') checkPw(); });
+if(localStorage.getItem('leila_review_auth_v2')==='1'){
+  document.getElementById('gate').style.display='none';
+  document.getElementById('app').style.display='block';
+}
+
+const sectionsByCtx = {
+  general: ['s-diag','s-metrics','s-geo','s-funnel'],
+  paga: ['p-diag','p-bio','p-listas','p-drip','p-chat','p-prueba','p-calendar','p-masivos','p-reddit'],
+  free: ['f-diag','f-metrics','f-bio','f-listas','f-post']
+};
+
+function switchCtx(ctx){
+  document.querySelectorAll('.switcher button').forEach(b=>b.classList.toggle('active', b.dataset.ctx===ctx));
+  document.querySelectorAll('.navgroup').forEach(g=>g.classList.toggle('show', g.dataset.ctx===ctx));
+  document.body.classList.toggle('ctx-free', ctx==='free');
+  document.documentElement.style.setProperty('--accent', ctx==='free' ? 'var(--c2)' : 'var(--c3)');
+  go(sectionsByCtx[ctx][0]);
+}
+
+const navItems = [
+  ['s-diag','General'],['s-metrics','Métricas'],['s-geo','Fans'],['s-funnel','Embudo'],
+  ['p-diag','Paga: diag.'],['p-bio','Paga: bio'],['p-listas','Paga: listas'],['p-drip','Paga: drip'],['p-chat','Paga: chat'],['p-prueba','Paga: prueba'],['p-calendar','Paga: calendario'],['p-masivos','Paga: masivos'],['p-reddit','Paga: reddit'],
+  ['f-diag','Free: diag.'],['f-metrics','Free: métricas'],['f-bio','Free: bio'],['f-listas','Free: listas'],['f-post','Free: posts']
+];
+const mnav = document.getElementById('mnav');
+navItems.forEach(([id,label],i)=>{
+  const a = document.createElement('a');
+  a.textContent = label;
+  a.dataset.sm = id;
+  if(i===0) a.classList.add('active');
+  a.onclick = ()=>go(id);
+  mnav.appendChild(a);
+});
+
+function ctxOf(id){
+  for(const [ctx, ids] of Object.entries(sectionsByCtx)){ if(ids.includes(id)) return ctx; }
+  return 'general';
+}
+
+function go(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+
+  const ctx = ctxOf(id);
+  document.querySelectorAll('.switcher button').forEach(b=>b.classList.toggle('active', b.dataset.ctx===ctx));
+  document.querySelectorAll('.navgroup').forEach(g=>g.classList.toggle('show', g.dataset.ctx===ctx));
+  document.documentElement.style.setProperty('--accent', ctx==='free' ? 'var(--c2)' : 'var(--c3)');
+
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+  const sideA = document.querySelector('a[data-s="'+id+'"]');
+  if(sideA) sideA.classList.add('active');
+  document.querySelectorAll('.mobile-nav a').forEach(a=>a.classList.remove('active'));
+  const mobA = document.querySelector('a[data-sm="'+id+'"]');
+  if(mobA) mobA.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function copyThis(btn){
+  const box = btn.closest('.script-es');
+  const text = box.innerText.replace('Copiar','').trim();
+  navigator.clipboard.writeText(text);
+  const old = btn.textContent;
+  btn.textContent = 'Copiado';
+  setTimeout(()=>btn.textContent=old, 1500);
+}
+
+function animateCount(el){
+  const target = parseInt(el.dataset.target,10);
+  const dur = 1200;
+  const start = performance.now();
+  function step(now){
+    const p = Math.min((now-start)/dur, 1);
+    el.textContent = Math.round(target * (1 - Math.pow(1-p,3))).toLocaleString('es-AR');
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function buildRevChart(){
+  const data = [
+    ['Ago 25',85.99],['Sep 25',163.96],['Oct 25',179.97],['Nov 25',216.79],
+    ['Dic 25',1746.40],['Ene 26',2186.20],['Feb 26',984.80],['Mar 26',515.20],
+    ['Abr 26',271.20],['May 26',242.40],['Jun 26',408.80],['Jul 26',552.48]
+  ];
+  const max = Math.max(...data.map(d=>d[1]));
+  const chart = document.getElementById('revchart');
+  chart.innerHTML = '';
+  data.forEach(([label,val])=>{
+    const col = document.createElement('div');
+    col.className = 'bar-col';
+    const pct = (val/max*100).toFixed(1);
+    col.innerHTML = `<div class="bar-val">$${Math.round(val)}</div><div class="bar" style="height:0%" data-h="${pct}"></div><div class="bar-label">${label}</div>`;
+    chart.appendChild(col);
+  });
+  requestAnimationFrame(()=>{
+    setTimeout(()=>{
+      document.querySelectorAll('.bar').forEach(b=>{ b.style.height = b.dataset.h + '%'; });
+    }, 100);
+  });
+}
+
+function buildGeo(containerId, rows){
+  const max = Math.max(...rows.map(r=>r[1]));
+  const el = document.getElementById(containerId);
+  el.innerHTML = rows.map(([name,val])=>`
+    <div class="geo-row">
+      <span>${name}</span>
+      <div class="geo-bar-bg"><div class="geo-bar-fill" data-w="${(val/max*100).toFixed(1)}"></div></div>
+      <span style="font-weight:700; color:var(--accent);">${val.toLocaleString('es-AR')}</span>
+    </div>`).join('');
+  setTimeout(()=>{
+    el.querySelectorAll('.geo-bar-fill').forEach(f=>{ f.style.width = f.dataset.w + '%'; });
+  }, 150);
+}
+
+function initVisuals(){
+  document.querySelectorAll('.counter').forEach(animateCount);
+  buildRevChart();
+  buildGeo('geo-paga', [
+    ['México',4049],['Estados Unidos',2522],['Argentina',1795],['Chile',869],
+    ['España',817],['Colombia',736],['Ecuador',294],['El Salvador',293],['Perú',234],['Costa Rica',226]
+  ]);
+  buildGeo('geo-free', [
+    ['México',4666],['Estados Unidos',2166],['Argentina',1813]
+  ]);
+}
+if(document.getElementById('app').style.display === 'block'){ initVisuals(); }
+</script>
+</body>
+</html>
